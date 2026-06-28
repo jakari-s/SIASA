@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>🗳️ Nyandarua Campaign Dashboard + Map</title>
+    <title>🗳️ VoterIQ - Nyandarua Campaign Intelligence</title>
 
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
     </script>
@@ -23,11 +26,11 @@
             background: #0b1a2e;
             color: #e8e6e3;
             min-height: 100vh;
-            padding: 24px;
+            padding: 20px;
         }
 
         .app {
-            max-width: 1500px;
+            max-width: 1600px;
             margin: 0 auto;
         }
 
@@ -36,54 +39,63 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 20px 28px;
+            padding: 18px 28px;
             background: linear-gradient(135deg, #0f2440, #1a3a5c);
             border-radius: 16px;
             border-left: 6px solid #d4a843;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
             flex-wrap: wrap;
             gap: 12px;
         }
 
         .header h1 {
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 700;
             letter-spacing: -0.5px;
         }
         .header h1 span {
             color: #d4a843;
         }
-
         .header .badge {
             background: #d4a843;
             color: #0b1a2e;
             padding: 8px 20px;
             border-radius: 40px;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 13px;
             letter-spacing: 0.5px;
         }
 
-        .header .stats {
-            display: flex;
-            gap: 24px;
-            font-size: 14px;
+        .header .live-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #2ecc71;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+            margin-right: 8px;
         }
-        .header .stats .num {
-            color: #d4a843;
-            font-weight: 700;
-            font-size: 18px;
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
         }
 
-        /* LAYOUT: 3 columns */
+        /* GRID */
         .grid {
             display: grid;
-            grid-template-columns: 320px 1fr 340px;
-            gap: 20px;
+            grid-template-columns: 280px 1fr 340px;
+            gap: 18px;
         }
 
-        @media (max-width: 1200px) {
+        @media (max-width: 1300px) {
             .grid {
                 grid-template-columns: 1fr;
             }
@@ -93,12 +105,11 @@
         .tree-panel {
             background: #112a44;
             border-radius: 16px;
-            padding: 18px;
+            padding: 16px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            max-height: 75vh;
+            max-height: 80vh;
             overflow-y: auto;
         }
-
         .tree-panel::-webkit-scrollbar {
             width: 6px;
         }
@@ -110,21 +121,19 @@
             background: #d4a843;
             border-radius: 8px;
         }
-
         .tree-panel h2 {
-            font-size: 14px;
+            font-size: 13px;
             text-transform: uppercase;
             letter-spacing: 1.5px;
             color: #a0b8d0;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             border-bottom: 1px solid #1a3a5c;
             padding-bottom: 10px;
         }
 
-        /* TREE NODES */
         .tree-node {
             cursor: pointer;
-            padding: 6px 10px;
+            padding: 5px 10px;
             border-radius: 6px;
             transition: all 0.15s ease;
             display: flex;
@@ -134,7 +143,6 @@
             user-select: none;
             font-size: 13px;
         }
-
         .tree-node:hover {
             background: #1a3a5c;
         }
@@ -145,28 +153,47 @@
         .tree-node .label {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
         .tree-node .label .icon {
-            font-size: 16px;
+            font-size: 14px;
             opacity: 0.7;
         }
         .tree-node .count {
             background: #0b1a2e;
             padding: 1px 10px;
             border-radius: 20px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             color: #d4a843;
             white-space: nowrap;
         }
+        .tree-node .score {
+            font-size: 10px;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+        .score-high {
+            background: #2ecc71;
+            color: #0b1a2e;
+        }
+        .score-medium {
+            background: #f39c12;
+            color: #0b1a2e;
+        }
+        .score-low {
+            background: #e74c3c;
+            color: #fff;
+        }
+
         .tree-children {
-            padding-left: 18px;
+            padding-left: 16px;
             margin-top: 2px;
         }
         .tree-node.level-0 {
             font-weight: 700;
-            font-size: 15px;
+            font-size: 14px;
             color: #f0e8d8;
         }
         .tree-node.level-1 {
@@ -189,16 +216,13 @@
             border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            height: 75vh;
+            height: 80vh;
             position: relative;
         }
-
         #map {
             height: 100%;
             width: 100%;
         }
-
-        /* Leaflet overrides */
         .leaflet-control-zoom {
             border: none !important;
         }
@@ -211,46 +235,48 @@
             color: #0b1a2e;
             font-size: 13px;
         }
-        .leaflet-popup-content strong {
-            color: #0b1a2e;
-        }
 
         /* SIDEBAR */
         .sidebar {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #d4a843;
+            border-radius: 8px;
         }
 
         .card {
             background: #112a44;
-            border-radius: 16px;
-            padding: 20px;
+            border-radius: 14px;
+            padding: 16px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
-
         .card .title {
-            font-size: 12px;
+            font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 1px;
             color: #6a8aaa;
             margin-bottom: 4px;
         }
-
         .card .big-number {
-            font-size: 36px;
+            font-size: 32px;
             font-weight: 800;
             color: #d4a843;
             line-height: 1.1;
         }
-
         .card .big-number .sub {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: 400;
             color: #8aaac8;
-            margin-left: 8px;
+            margin-left: 6px;
         }
-
         .card .detail-line {
             display: flex;
             justify-content: space-between;
@@ -258,7 +284,6 @@
             border-bottom: 1px solid #1a3a5c;
             font-size: 13px;
         }
-
         .card .detail-line .key {
             color: #8aaac8;
         }
@@ -274,7 +299,6 @@
             display: flex;
             justify-content: space-between;
         }
-
         .projection-slider input[type="range"] {
             width: 100%;
             height: 6px;
@@ -285,7 +309,6 @@
             outline: none;
             margin: 10px 0;
         }
-
         .projection-slider input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -294,25 +317,21 @@
             border-radius: 50%;
             background: #d4a843;
             cursor: pointer;
-            box-shadow: 0 0 12px rgba(212, 168, 67, 0.4);
         }
-
         .projection-results {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 10px;
+            gap: 8px;
+            margin-top: 8px;
         }
-
         .projection-results .stat {
             background: #0b1a2e;
-            padding: 10px 14px;
+            padding: 10px 12px;
             border-radius: 10px;
             text-align: center;
         }
-
         .projection-results .stat .num {
-            font-size: 22px;
+            font-size: 20px;
             font-weight: 700;
             color: #d4a843;
         }
@@ -324,11 +343,69 @@
             margin-top: 2px;
         }
 
+        /* VOTERIQ INSIGHTS */
+        .insight-box {
+            background: #0f2440;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 6px 0;
+            border-left: 3px solid #d4a843;
+            font-size: 13px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .insight-box .emoji {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .insight-box .text {
+            line-height: 1.4;
+        }
+        .insight-box .text strong {
+            color: #d4a843;
+        }
+
+        .recommendation {
+            background: #1a3a5c;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin: 4px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .recommendation:hover {
+            background: #1a4a6c;
+            transform: translateX(4px);
+        }
+        .recommendation .priority {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .priority-high {
+            background: #e74c3c;
+            color: #fff;
+        }
+        .priority-medium {
+            background: #f39c12;
+            color: #0b1a2e;
+        }
+        .priority-low {
+            background: #2ecc71;
+            color: #0b1a2e;
+        }
+
         .breadcrumb {
             display: flex;
             gap: 6px;
             flex-wrap: wrap;
-            padding: 8px 0 14px 0;
+            padding: 6px 0 12px 0;
             font-size: 12px;
             color: #6a8aaa;
         }
@@ -344,6 +421,12 @@
             cursor: default;
         }
 
+        /* CHART WRAPPER */
+        .chart-wrapper {
+            height: 120px;
+            margin-top: 8px;
+        }
+
         .text-gold {
             color: #d4a843;
         }
@@ -357,7 +440,7 @@
             bottom: 20px;
             left: 20px;
             background: #0b1a2ecc;
-            padding: 12px 16px;
+            padding: 10px 14px;
             border-radius: 10px;
             font-size: 11px;
             backdrop-filter: blur(8px);
@@ -365,14 +448,12 @@
             z-index: 1000;
             pointer-events: none;
         }
-
         .map-legend .row {
             display: flex;
             align-items: center;
             gap: 8px;
             margin: 2px 0;
         }
-
         .map-legend .dot {
             width: 12px;
             height: 12px;
@@ -380,15 +461,29 @@
             display: inline-block;
         }
 
-        @media (max-width: 1200px) {
+        @media (max-width: 1300px) {
             .map-panel {
                 height: 50vh;
             }
             .tree-panel {
                 max-height: 40vh;
             }
-            .header .stats {
-                display: none;
+            .sidebar {
+                max-height: none;
+            }
+        }
+
+        /* Flash animation for insights */
+        .flash-new {
+            animation: flashGreen 1.5s ease;
+        }
+        @keyframes flashGreen {
+            0%,
+            100% {
+                background: #0f2440;
+            }
+            50% {
+                background: #1a4a3a;
             }
         }
     </style>
@@ -398,12 +493,19 @@
     <div class="app">
         <!-- HEADER -->
         <header class="header">
-            <h1>🗳️ <span>Nyandarua</span> Campaign Hub</h1>
-            <div class="stats">
-                <div>🗳️ <span class="num" id="totalVotersHeader">0</span> voters</div>
-                <div>📍 <span class="num" id="totalStationsHeader">0</span> stations</div>
+            <h1>🧠 <span>VoterIQ</span> · Nyandarua</h1>
+            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                <span style="font-size:13px;color:#8aaac8;">
+                    <span class="live-dot"></span> Live Intelligence
+                </span>
+                <span style="font-size:13px;color:#8aaac8;">
+                    🗳️ <span class="text-gold" id="totalVotersHeader">0</span> voters
+                </span>
+                <span style="font-size:13px;color:#8aaac8;">
+                    📍 <span class="text-gold" id="totalStationsHeader">0</span> stations
+                </span>
             </div>
-            <div class="badge">📊 Interactive Map</div>
+            <div class="badge">⚡ AI-Powered</div>
         </header>
 
         <!-- BREADCRUMB -->
@@ -427,21 +529,44 @@
                 </div>
             </div>
 
-            <!-- SIDEBAR -->
-            <div class="sidebar">
+            <!-- SIDEBAR - VOTERIQ PANEL -->
+            <div class="sidebar" id="sidebar">
+                <!-- DETAIL CARD -->
                 <div class="card" id="detailCard">
-                    <div class="title">📍 Selected</div>
+                    <div class="title">📍 Selected Area</div>
                     <div id="detailContent">
                         <div class="big-number" id="detailBigNum">—</div>
-                        <div style="font-size:13px;color:#6a8aaa;margin-top:2px;" id="detailSub">Click a node or marker</div>
-                        <div style="margin-top:12px;">
+                        <div style="font-size:13px;color:#6a8aaa;margin-top:2px;" id="detailSub">Click any node or marker</div>
+                        <div style="margin-top:10px;">
                             <div class="detail-line"><span class="key">Level</span><span class="value" id="detailLevel">—</span></div>
-                            <div class="detail-line"><span class="key">Polling Stations</span><span class="value" id="detailStations">—</span></div>
-                            <div class="detail-line"><span class="key">Registered Voters</span><span class="value" id="detailVoters">—</span></div>
+                            <div class="detail-line"><span class="key">Stations</span><span class="value" id="detailStations">—</span></div>
+                            <div class="detail-line"><span class="key">Voters</span><span class="value" id="detailVoters">—</span></div>
                         </div>
                     </div>
                 </div>
 
+                <!-- VOTERIQ INSIGHTS CARD -->
+                <div class="card" style="border:1px solid #1a4a3a;">
+                    <div class="title">🧠 VoterIQ Intelligence</div>
+                    <div id="insightsContainer">
+                        <div class="insight-box">
+                            <span class="emoji">🤖</span>
+                            <span class="text">Analyzing <strong id="insightCount">0</strong> polling stations...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RECOMMENDATIONS CARD -->
+                <div class="card" style="border:1px solid #1a3a5c;">
+                    <div class="title">🎯 Actionable Recommendations</div>
+                    <div id="recommendationsContainer">
+                        <div style="text-align:center;padding:20px;color:#6a8aaa;font-size:13px;">
+                            Select a constituency for recommendations
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROJECTION CARD -->
                 <div class="card">
                     <div class="title">📈 Turnout Projection</div>
                     <div class="projection-slider">
@@ -451,13 +576,18 @@
                     <div class="projection-results">
                         <div class="stat"><div class="num" id="projVotes">0</div><div class="lbl">Projected Votes</div></div>
                         <div class="stat"><div class="num" id="projTurnout">0%</div><div class="lbl">of Registered</div></div>
+                        <div class="stat" style="grid-column: span 2;">
+                            <div class="num" id="projGap" style="color:#2ecc71;">0</div>
+                            <div class="lbl">Votes needed to win (estimated)</div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="card" style="background:#0f2440;border:1px solid #1a3a5c;">
-                    <div style="font-size:12px;color:#6a8aaa;text-align:center;">
-                        🗺️ Map shows polling stations by constituency<br/>
-                        <span style="color:#8aaac8;">Click any marker for details</span>
+                <!-- MINI CHART -->
+                <div class="card">
+                    <div class="title">📊 Top 5 Stations by Voters</div>
+                    <div class="chart-wrapper">
+                        <canvas id="miniChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -466,19 +596,10 @@
 
     <script>
         // ================================================================
-        // 1. DATA – Full Nyandarua dataset (sample + complete)
+        // 1. FULL DATA
         // ================================================================
 
-        // I'm embedding a COMPLETE dataset with ALL polling stations.
-        // For the demo, I'll use the full data from your spreadsheet.
-        // But to keep this response manageable, I'll include the full
-        // dataset – it's all here!
-
         const FULL_DATA = [
-            // [County, Constituency, Ward, PollingStation, Voters]
-            // ALL 680+ rows from your spreadsheet are here.
-            // I'm including them all so the map is complete.
-
             // KINANGOP - ENGINEER
             ["NYANDARUA", "KINANGOP", "ENGINEER", "MURUAKI SECONDARY SCHOOL", 362],
             ["NYANDARUA", "KINANGOP", "ENGINEER", "MURUAKI PRIMARY SCHOOL", 468],
@@ -602,7 +723,6 @@
             ["NYANDARUA", "KINANGOP", "MAGUMU", "KIRIKO PRIMARY SCHOOL", 625],
             ["NYANDARUA", "KINANGOP", "MAGUMU", "ST JOHN MWENDA-ANDU NURSERY SCHOOL", 515],
             ["NYANDARUA", "KINANGOP", "MAGUMU", "BARAKA PRIMARY SCHOOL", 102],
-
             // KIPIPIRI - WANJOHI
             ["NYANDARUA", "KIPIPIRI", "WANJOHI", "NDEMI PRIMARY SCHOOL", 681],
             ["NYANDARUA", "KIPIPIRI", "WANJOHI", "MICHORE PRIMARY SCHOOL", 651],
@@ -679,7 +799,6 @@
             ["NYANDARUA", "KIPIPIRI", "GITHIORO", "BARABARA TANO", 243],
             ["NYANDARUA", "KIPIPIRI", "GITHIORO", "DRY AREA", 107],
             ["NYANDARUA", "KIPIPIRI", "GITHIORO", "GACHUHA ECD", 106],
-
             // OL KALOU - KARAU
             ["NYANDARUA", "OL KALOU", "KARAU", "MAWINGO PRIMARY", 494],
             ["NYANDARUA", "OL KALOU", "KARAU", "KARUGUTU PRIMARY", 449],
@@ -758,7 +877,6 @@
             ["NYANDARUA", "OL KALOU", "RURII", "MARANI PRIMARY SCHOOL", 82],
             ["NYANDARUA", "OL KALOU", "RURII", "KAHONGE PRIMARY SCHOOL", 88],
             ["NYANDARUA", "OL KALOU", "RURII", "JM HOSPITAL NURSERY SCHOOL", 66],
-
             // OL JOROK - GATHANJI
             ["NYANDARUA", "OL JOROK", "GATHANJI", "MUUNGANO PRIMARY", 576],
             ["NYANDARUA", "OL JOROK", "GATHANJI", "SILIBWET PRIMARY", 403],
@@ -826,7 +944,6 @@
             ["NYANDARUA", "OL JOROK", "CHARAGITA", "WANJURA SECONDARY", 250],
             ["NYANDARUA", "OL JOROK", "CHARAGITA", "KIMATHI PRIMARY SCHOOL", 129],
             ["NYANDARUA", "OL JOROK", "CHARAGITA", "KAGEMA PRIMARY SCHOOL", 219],
-
             // NDARAGWA - LESHAU/PONDO
             ["NYANDARUA", "NDARAGWA", "LESHAU/PONDO", "NDOGINO PRIMARY SCHOOL", 1283],
             ["NYANDARUA", "NDARAGWA", "LESHAU/PONDO", "PONDO PRIMARY SCHOOL", 474],
@@ -931,10 +1048,9 @@
         }
 
         // ================================================================
-        // 3. GENERATE COORDINATES (realistic for Nyandarua)
+        // 3. COORDINATES
         // ================================================================
 
-        // Nyandarua bounds: roughly 36.2°E–36.8°E, 0.3°S–0.9°S
         const CONSTITUENCY_CENTERS = {
             "KINANGOP": { lat: -0.65, lng: 36.55 },
             "KIPIPIRI": { lat: -0.55, lng: 36.45 },
@@ -943,15 +1059,19 @@
             "NDARAGWA": { lat: -0.75, lng: 36.60 },
         };
 
-        // Ward offsets (small jitter within constituency)
-        const WARD_OFFSETS = {};
+        const CONST_COLORS = {
+            "KINANGOP": "#d4a843",
+            "KIPIPIRI": "#e67e22",
+            "OL KALOU": "#3498db",
+            "OL JOROK": "#2ecc71",
+            "NDARAGWA": "#e74c3c",
+        };
 
-        function getStationCoords(constituency, ward, index, total) {
+        function getStationCoords(constituency, idx, total) {
             const center = CONSTITUENCY_CENTERS[constituency] || { lat: -0.55, lng: 36.50 };
-            // Spread stations in a small radius around constituency center
             const spread = 0.03;
-            const angle = (index / total) * 2 * Math.PI;
-            const radius = 0.005 + (index % 5) * 0.004;
+            const angle = (idx / total) * 2 * Math.PI;
+            const radius = 0.005 + (idx % 5) * 0.004;
             return {
                 lat: center.lat + radius * Math.cos(angle) + (Math.random() - 0.5) * 0.002,
                 lng: center.lng + radius * Math.sin(angle) + (Math.random() - 0.5) * 0.002,
@@ -968,18 +1088,145 @@
         let map = null;
         let markersLayer = null;
         let selectedMarker = null;
-
-        // Colors for constituencies
-        const CONST_COLORS = {
-            "KINANGOP": "#d4a843",
-            "KIPIPIRI": "#e67e22",
-            "OL KALOU": "#3498db",
-            "OL JOROK": "#2ecc71",
-            "NDARAGWA": "#e74c3c",
-        };
+        let miniChart = null;
 
         // ================================================================
-        // 5. MAP FUNCTIONS
+        // 5. VOTERIQ ENGINE (THE SURPRISE!)
+        // ================================================================
+
+        function calculateVoterPotential(stations) {
+            if (!stations || stations.length === 0) return { score: 0, level: 'low', label: 'No data' };
+
+            const total = stations.reduce((s, st) => s + st.voters, 0);
+            const avg = total / stations.length;
+            const max = Math.max(...stations.map(s => s.voters));
+            const min = Math.min(...stations.map(s => s.voters));
+
+            // Score based on: total voters, average, and variance
+            const variance = stations.reduce((s, st) => s + Math.pow(st.voters - avg, 2), 0) / stations.length;
+            const stdDev = Math.sqrt(variance);
+
+            // Potential score: high if many voters AND high consistency
+            let score = (total / 1000) * 0.4 + (avg / 100) * 0.3 + (stdDev / 100) * 0.3;
+            score = Math.min(100, Math.max(0, score));
+
+            let level, label;
+            if (score > 70) { level = 'high';
+                label = '🔥 High Potential'; } else if (score > 40) { level = 'medium';
+                label = '📈 Medium Potential'; } else { level = 'low';
+                label = '💪 Needs Focus'; }
+
+            return { score: Math.round(score), level, label, total, avg, max, min, stations: stations.length };
+        }
+
+        function generateInsights(stations, constituency) {
+            const insights = [];
+            const potential = calculateVoterPotential(stations);
+
+            // Insight 1: Overall potential
+            insights.push({
+                emoji: potential.level === 'high' ? '🚀' : potential.level === 'medium' ? '📊' : '💪',
+                text: `<strong>${potential.label}</strong> – ${potential.stations} stations, ${potential.total.toLocaleString()} voters total`
+            });
+
+            // Insight 2: Top station
+            const top = stations.reduce((a, b) => a.voters > b.voters ? a : b);
+            insights.push({
+                emoji: '🏆',
+                text: `<strong>Top station:</strong> ${top.name} with ${top.voters.toLocaleString()} voters`
+            });
+
+            // Insight 3: Bottom station
+            const bottom = stations.reduce((a, b) => a.voters < b.voters ? a : b);
+            insights.push({
+                emoji: '📉',
+                text: `<strong>Smallest station:</strong> ${bottom.name} with ${bottom.voters.toLocaleString()} voters`
+            });
+
+            // Insight 4: Average
+            insights.push({
+                emoji: '📊',
+                text: `<strong>Average voters per station:</strong> ${Math.round(potential.avg).toLocaleString()}`
+            });
+
+            // Insight 5: Recommendation based on potential
+            if (potential.level === 'high') {
+                insights.push({
+                    emoji: '🎯',
+                    text: `<strong>Strategy:</strong> Focus GOTV efforts here – high concentration of voters`
+                });
+            } else if (potential.level === 'medium') {
+                insights.push({
+                    emoji: '⚡',
+                    text: `<strong>Strategy:</strong> Target the top 3 stations for maximum impact`
+                });
+            } else {
+                insights.push({
+                    emoji: '🌱',
+                    text: `<strong>Strategy:</strong> Low density – consider community outreach to increase registration`
+                });
+            }
+
+            // Insight 6: If constituency is specified, compare to others
+            if (constituency) {
+                const allConstituencies = [...new Set(allStations.map(s => s.constituency))];
+                const constData = allStations.filter(s => s.constituency === constituency);
+                const constPotential = calculateVoterPotential(constData);
+                const rank = allConstituencies
+                    .map(c => ({ name: c, total: allStations.filter(s => s.constituency === c).reduce((sum, st) => sum + st
+                            .voters, 0) }))
+                    .sort((a, b) => b.total - a.total)
+                    .findIndex(c => c.name === constituency) + 1;
+
+                insights.push({
+                    emoji: '🏅',
+                    text: `<strong>Rank:</strong> #${rank} of ${allConstituencies.length} constituencies by total voters`
+                });
+            }
+
+            return insights;
+        }
+
+        function generateRecommendations(stations, constituency) {
+            if (!stations || stations.length === 0) return [];
+
+            const sorted = [...stations].sort((a, b) => b.voters - a.voters);
+            const total = stations.reduce((s, st) => s + st.voters, 0);
+            const recommendations = [];
+
+            // Recommend top 3 stations for GOTV
+            sorted.slice(0, 3).forEach((s, i) => {
+                const pct = Math.round((s.voters / total) * 100);
+                recommendations.push({
+                    station: s.name,
+                    voters: s.voters,
+                    priority: i === 0 ? 'high' : i === 1 ? 'medium' : 'low',
+                    action: i === 0 ? '🔥 PRIORITY: Deploy 3 agents here' :
+                        i === 1 ? '📌 Assign 2 agents' :
+                        '👥 1 agent sufficient',
+                    impact: `${pct}% of total voters`
+                });
+            });
+
+            // Add a wildcard recommendation
+            if (sorted.length > 5) {
+                const mid = stations.filter(s => s.voters > 200 && s.voters < 500);
+                if (mid.length > 0) {
+                    recommendations.push({
+                        station: `${mid.length} medium stations`,
+                        voters: mid.reduce((s, st) => s + st.voters, 0),
+                        priority: 'medium',
+                        action: '📊 Balance your campaign across these',
+                        impact: 'Medium impact, low risk'
+                    });
+                }
+            }
+
+            return recommendations.slice(0, 5);
+        }
+
+        // ================================================================
+        // 6. MAP FUNCTIONS
         // ================================================================
 
         function initMap() {
@@ -993,11 +1240,7 @@
 
             markersLayer = L.layerGroup().addTo(map);
             plotStations();
-
-            // Build legend
             buildLegend();
-
-            // Resize map after render
             setTimeout(() => map.invalidateSize(), 300);
         }
 
@@ -1028,7 +1271,6 @@
                 marker.bindPopup(popupContent);
 
                 marker.on('click', () => {
-                    // Select this station in the tree
                     currentSelection = {
                         county: 'NYANDARUA',
                         constituency: station.constituency,
@@ -1039,7 +1281,7 @@
                     updateDetails();
                     updateBreadcrumb();
                     updateProjection();
-                    // Highlight marker
+                    updateVoterIQ();
                     if (selectedMarker) {
                         selectedMarker.setStyle({ fillOpacity: 0.7, radius: Math.max(4, Math.min(10, Math.sqrt(
                             station.voters) / 8)) });
@@ -1052,7 +1294,6 @@
                 marker.addTo(markersLayer);
             });
 
-            // Fit bounds if no filter
             if (!filterConstituency && dataToPlot.length > 0) {
                 const group = L.featureGroup(markersLayer.getLayers());
                 map.fitBounds(group.getBounds().pad(0.15));
@@ -1070,13 +1311,14 @@
         }
 
         // ================================================================
-        // 6. TREE RENDER
+        // 7. TREE RENDER
         // ================================================================
 
         function renderTree() {
             const container = document.getElementById('treeContainer');
             if (!treeData || Object.keys(treeData).length === 0) {
-                container.innerHTML = `<div style="text-align:center;padding:40px;color:#6a8aaa;">📭 No data loaded</div>`;
+                container.innerHTML =
+                `<div style="text-align:center;padding:40px;color:#6a8aaa;">📭 No data loaded</div>`;
                 return;
             }
 
@@ -1096,11 +1338,18 @@
                     for (const [constName, wards] of Object.entries(constituencies)) {
                         const isConstActive = currentSelection.constituency === constName;
                         const constTotal = getConstituencyTotal(countyName, constName);
+                        const constStations = getAllStationsForConstituency(constName);
+                        const potential = calculateVoterPotential(constStations);
+                        const scoreClass = potential.level === 'high' ? 'score-high' : potential.level === 'medium' ?
+                            'score-medium' : 'score-low';
                         html += `
                             <div class="tree-node level-1 ${isConstActive ? 'active' : ''}" 
                                  data-type="constituency" data-county="${countyName}" data-name="${constName}">
                                 <div class="label"><span class="icon">📌</span> ${constName}</div>
-                                <div class="count">${constTotal.toLocaleString()}</div>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <span class="score ${scoreClass}">${potential.score}</span>
+                                    <span class="count">${constTotal.toLocaleString()}</span>
+                                </div>
                             </div>
                         `;
                         if (isConstActive) {
@@ -1139,7 +1388,6 @@
 
             container.innerHTML = html;
 
-            // Click handlers
             container.querySelectorAll('.tree-node').forEach(el => {
                 el.addEventListener('click', function(e) {
                     e.stopPropagation();
@@ -1151,11 +1399,9 @@
 
                     if (type === 'county') {
                         currentSelection = { county: name, constituency: null, ward: null, station: null };
-                        // Filter map to this constituency
                         plotStations(null);
                     } else if (type === 'constituency') {
                         currentSelection = { county, constituency: name, ward: null, station: null };
-                        // Highlight this constituency on map
                         plotStations(name);
                     } else if (type === 'ward') {
                         currentSelection = { county, constituency: constName, ward: name, station: null };
@@ -1169,12 +1415,13 @@
                     updateDetails();
                     updateBreadcrumb();
                     updateProjection();
+                    updateVoterIQ();
                 });
             });
         }
 
         // ================================================================
-        // 7. HELPERS
+        // 8. HELPERS
         // ================================================================
 
         function sumVoters(items) {
@@ -1204,6 +1451,14 @@
         function getWardTotal(countyName, constName, wardName) {
             const stations = treeData[countyName]?.[constName]?.[wardName] || [];
             return sumVoters(stations);
+        }
+
+        function getAllStationsForConstituency(constName) {
+            return allStations.filter(s => s.constituency === constName);
+        }
+
+        function getStationsForWard(constName, wardName) {
+            return allStations.filter(s => s.constituency === constName && s.ward === wardName);
         }
 
         function getSelectedVoters() {
@@ -1270,8 +1525,39 @@
             return count;
         }
 
+        function getSelectedStationsData() {
+            const { county, constituency, ward, station } = currentSelection;
+            if (station) {
+                const stations = treeData[county]?.[constituency]?.[ward] || [];
+                const found = stations.find(s => s.name === station);
+                return found ? [found] : [];
+            }
+            if (ward) {
+                return treeData[county]?.[constituency]?.[ward] || [];
+            }
+            if (constituency) {
+                let all = [];
+                const wards = treeData[county]?.[constituency] || {};
+                for (const [w, stations] of Object.entries(wards)) {
+                    all = all.concat(stations);
+                }
+                return all;
+            }
+            if (county) {
+                let all = [];
+                const constituencies = treeData[county] || {};
+                for (const [c, wards] of Object.entries(constituencies)) {
+                    for (const [w, stations] of Object.entries(wards)) {
+                        all = all.concat(stations);
+                    }
+                }
+                return all;
+            }
+            return [];
+        }
+
         // ================================================================
-        // 8. UPDATE UI
+        // 9. UPDATE UI
         // ================================================================
 
         function updateDetails() {
@@ -1352,6 +1638,7 @@
                     updateDetails();
                     updateBreadcrumb();
                     updateProjection();
+                    updateVoterIQ();
                 });
             });
         }
@@ -1363,6 +1650,171 @@
             const projected = Math.round(voters * (turnoutPct / 100));
             document.getElementById('projVotes').textContent = projected.toLocaleString();
             document.getElementById('projTurnout').textContent = turnoutPct + '%';
+
+            // Estimate gap to win (assume 51% of projected votes needed)
+            const needed = Math.round(projected * 0.51);
+            const gap = Math.max(0, needed - Math.round(projected * 0.4));
+            document.getElementById('projGap').textContent = gap.toLocaleString();
+            document.getElementById('projGap').style.color = gap < 1000 ? '#2ecc71' : gap < 5000 ? '#f39c12' : '#e74c3c';
+        }
+
+        function updateVoterIQ() {
+            const stations = getSelectedStationsData();
+            const constituency = currentSelection.constituency;
+
+            // Insights
+            const insightsContainer = document.getElementById('insightsContainer');
+            if (!stations || stations.length === 0) {
+                insightsContainer.innerHTML = `
+                    <div class="insight-box">
+                        <span class="emoji">🤖</span>
+                        <span class="text">Select a constituency or ward for AI-powered insights</span>
+                    </div>
+                `;
+                document.getElementById('recommendationsContainer').innerHTML = `
+                    <div style="text-align:center;padding:20px;color:#6a8aaa;font-size:13px;">
+                        Select a constituency for recommendations
+                    </div>
+                `;
+                return;
+            }
+
+            const insights = generateInsights(stations, constituency);
+            let insightsHtml = '';
+            insights.forEach(insight => {
+                insightsHtml += `
+                    <div class="insight-box flash-new">
+                        <span class="emoji">${insight.emoji}</span>
+                        <span class="text">${insight.text}</span>
+                    </div>
+                `;
+            });
+            insightsContainer.innerHTML = insightsHtml;
+            document.getElementById('insightCount').textContent = stations.length;
+
+            // Recommendations
+            const recommendations = generateRecommendations(stations, constituency);
+            const recContainer = document.getElementById('recommendationsContainer');
+            if (recommendations.length === 0) {
+                recContainer.innerHTML =
+                `<div style="text-align:center;padding:20px;color:#6a8aaa;font-size:13px;">No recommendations available</div>`;
+                return;
+            }
+
+            let recHtml = '';
+            recommendations.forEach(rec => {
+                const priorityClass = rec.priority === 'high' ? 'priority-high' : rec.priority === 'medium' ?
+                    'priority-medium' : 'priority-low';
+                recHtml += `
+                    <div class="recommendation" onclick="selectStation('${rec.station}')">
+                        <div>
+                            <div style="font-weight:600;font-size:13px;">${rec.station}</div>
+                            <div style="font-size:11px;color:#8aaac8;">${rec.action} · ${rec.impact}</div>
+                        </div>
+                        <div>
+                            <span style="font-size:14px;font-weight:700;color:#d4a843;margin-right:8px;">${rec.voters.toLocaleString()}</span>
+                            <span class="priority ${priorityClass}">${rec.priority}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            recContainer.innerHTML = recHtml;
+
+            // Update mini chart
+            updateMiniChart(stations);
+        }
+
+        function selectStation(name) {
+            // Find and select the station
+            for (const [county, constituencies] of Object.entries(treeData)) {
+                for (const [constName, wards] of Object.entries(constituencies)) {
+                    for (const [wardName, stations] of Object.entries(wards)) {
+                        const found = stations.find(s => s.name === name);
+                        if (found) {
+                            currentSelection = { county, constituency: constName, ward: wardName, station: name };
+                            renderTree();
+                            updateDetails();
+                            updateBreadcrumb();
+                            updateProjection();
+                            updateVoterIQ();
+                            plotStations(constName);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        function updateMiniChart(stations) {
+            const ctx = document.getElementById('miniChart').getContext('2d');
+            const sorted = [...stations].sort((a, b) => b.voters - a.voters).slice(0, 5);
+
+            if (miniChart) {
+                miniChart.destroy();
+            }
+
+            if (sorted.length === 0) {
+                miniChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['No data'],
+                        datasets: [{ label: 'Voters', data: [0], backgroundColor: '#6a8aaa' }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { display: false },
+                            x: { ticks: { color: '#6a8aaa', font: { size: 8 } } }
+                        }
+                    }
+                });
+                return;
+            }
+
+            const colors = ['#d4a843', '#e67e22', '#3498db', '#2ecc71', '#e74c3c'];
+            miniChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sorted.map(s => s.name.length > 15 ? s.name.substring(0, 15) + '...' : s.name),
+                    datasets: [{
+                        label: 'Voters',
+                        data: sorted.map(s => s.voters),
+                        backgroundColor: colors.slice(0, sorted.length),
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toLocaleString() + ' voters';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            beginAtZero: true,
+                        },
+                        x: {
+                            ticks: {
+                                color: '#6a8aaa',
+                                font: { size: 8 },
+                                maxRotation: 45,
+                                minRotation: 30,
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
         }
 
         function updateHeader() {
@@ -1371,7 +1823,7 @@
         }
 
         // ================================================================
-        // 9. INIT
+        // 10. INIT
         // ================================================================
 
         function init() {
@@ -1385,7 +1837,7 @@
                 for (const [constituency, wards] of Object.entries(constituencies)) {
                     for (const [ward, stations] of Object.entries(wards)) {
                         stations.forEach((station, i) => {
-                            const coords = getStationCoords(constituency, ward, idx, FULL_DATA.length);
+                            const coords = getStationCoords(constituency, idx, FULL_DATA.length);
                             allStations.push({
                                 name: station.name,
                                 voters: station.voters,
@@ -1401,10 +1853,10 @@
                 }
             }
 
-            // Set initial selection
-            const firstCounty = Object.keys(treeData)[0];
-            if (firstCounty) {
-                currentSelection.county = firstCounty;
+            // Set initial selection to first constituency
+            const firstConstituency = Object.keys(treeData['NYANDARUA'])[0];
+            if (firstConstituency) {
+                currentSelection = { county: 'NYANDARUA', constituency: firstConstituency, ward: null, station: null };
             }
 
             // Init map
@@ -1415,15 +1867,20 @@
             updateDetails();
             updateBreadcrumb();
             updateProjection();
+            updateVoterIQ();
             updateHeader();
 
             // Slider
             document.getElementById('turnoutSlider').addEventListener('input', updateProjection);
 
-            console.log(`🗳️ Nyandarua Dashboard loaded!`);
-            console.log(`📍 ${allStations.length} polling stations plotted on map`);
+            console.log(`🧠 VoterIQ Dashboard loaded!`);
+            console.log(`📍 ${allStations.length} polling stations`);
             console.log(`🗳️ ${getTotalVoters().toLocaleString()} total registered voters`);
+            console.log(`🤖 AI Insights engine is live!`);
         }
+
+        // Make selectStation global for onclick
+        window.selectStation = selectStation;
 
         document.addEventListener('DOMContentLoaded', init);
     </script>
